@@ -67,40 +67,40 @@ class SuperAdminTest extends TestCase
     public function test_super_admin_can_create_new_coordinator(): void
     {
         $newAdminData = [
-            'name' => 'Koor PSDM Baru',
-            'email' => 'psdm_new@example.com',
+            'name' => 'Koor HRP Baru',
+            'email' => 'hrp_new@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-            'usertype' => 'admin-psdm',
+            'usertype' => 'admin-HRP',
         ];
 
         $response = $this->actingAs($this->superAdmin)->post(route('super-admin.users.store'), $newAdminData);
         $response->assertRedirect(route('super-admin.users.index'));
-        $this->assertDatabaseHas('users', ['email' => 'psdm_new@example.com', 'usertype' => 'admin-psdm']);
+        $this->assertDatabaseHas('users', ['email' => 'hrp_new@example.com', 'usertype' => 'admin-HRP']);
     }
 
     public function test_super_admin_can_edit_coordinator(): void
     {
-        $targetUser = User::factory()->create(['usertype' => 'admin-psdm']);
+        $targetUser = User::factory()->create(['usertype' => 'admin-HRP']);
 
         $updatedData = [
-            'name' => 'Koor PSDM Terupdate',
-            'email' => 'psdm_updated@example.com',
-            'usertype' => 'admin-psdm',
+            'name' => 'Koor HRP Terupdate',
+            'email' => 'hrp_updated@example.com',
+            'usertype' => 'admin-HRP',
         ];
 
         $response = $this->actingAs($this->superAdmin)->put(route('super-admin.users.update', $targetUser), $updatedData);
         $response->assertRedirect(route('super-admin.users.index'));
         $this->assertDatabaseHas('users', [
             'id' => $targetUser->id,
-            'name' => 'Koor PSDM Terupdate',
-            'email' => 'psdm_updated@example.com',
+            'name' => 'Koor HRP Terupdate',
+            'email' => 'hrp_updated@example.com',
         ]);
     }
 
     public function test_super_admin_can_delete_other_coordinator(): void
     {
-        $targetUser = User::factory()->create(['usertype' => 'admin-psdm']);
+        $targetUser = User::factory()->create(['usertype' => 'admin-HRP']);
 
         $response = $this->actingAs($this->superAdmin)->delete(route('super-admin.users.destroy', $targetUser));
         $response->assertRedirect();

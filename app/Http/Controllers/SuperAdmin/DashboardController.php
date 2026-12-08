@@ -15,13 +15,13 @@ class DashboardController extends Controller
     {
         $stats = [
             'total_members' => Member::count(),
-            'total_admins' => User::whereIn('usertype', ['super-admin', 'admin-publika', 'admin-psdm'])->count(),
+            'total_admins' => User::whereIn('usertype', ['super-admin', 'admin-publika', 'admin-HRP', 'admin-fundraising'])->count(),
             'total_posts' => Post::count(),
             'total_events' => Event::count(),
         ];
 
         // Fetch all active admins/coordinators to display on the dashboard
-        $admins = User::whereIn('usertype', ['super-admin', 'admin-publika', 'admin-psdm'])
+        $admins = User::whereIn('usertype', ['super-admin', 'admin-publika', 'admin-HRP', 'admin-fundraising'])
             ->orderBy('name')
             ->get(['id', 'name', 'email', 'usertype']);
 

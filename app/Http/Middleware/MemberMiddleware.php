@@ -21,7 +21,8 @@ class MemberMiddleware
                 match ($user->usertype) {
                     'super-admin' => 'super-admin.dashboard',
                     'admin-publika' => 'admin-publika.dashboard',
-                    'admin-psdm' => 'admin-psdm.dashboard',
+                    'admin-HRP' => 'admin-HRP.dashboard',
+                    'admin-fundraising' => 'admin-fundraising.dashboard',
                     default => 'dashboard',
                 }
             );

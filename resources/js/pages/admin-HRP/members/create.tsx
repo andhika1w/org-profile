@@ -16,11 +16,11 @@ export default function Create() {
 
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
-        post('/admin-psdm/members');
+        post('/admin-HRP/members');
     };
 
     return (
-        <AppLayout breadcrumbs={[{ title: 'Tambah Member', href: '/admin-psdm/members/create' }]}>
+        <AppLayout breadcrumbs={[{ title: 'Tambah Member', href: '/admin-HRP/members/create' }]}>
             <Head title="Tambah Member" />
             <div className="p-6">
                 <MemberForm

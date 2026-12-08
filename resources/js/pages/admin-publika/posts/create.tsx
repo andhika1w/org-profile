@@ -19,9 +19,15 @@ interface Props {
 
 export default function Create({ categories, tags }: Props) {
     return (
-        <AppLayout>
-            <Head title="Create Post" />
-            <div className="p-6">
+        <AppLayout
+            breadcrumbs={[
+                { title: 'Admin Dashboard', href: '/admin-publika/dashboard' },
+                { title: 'Manajemen Post', href: '/admin-publika/posts' },
+                { title: 'Tulis Artikel', href: '/admin-publika/posts/create' },
+            ]}
+        >
+            <Head title="Tulis Artikel Baru" />
+            <div className="p-4 sm:p-6">
                 <PostForm
                     categories={categories}
                     tags={tags}

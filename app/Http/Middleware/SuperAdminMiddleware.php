@@ -19,8 +19,9 @@ class SuperAdminMiddleware
         if ($user->usertype !== 'super-admin') {
             return redirect()->route(
                 match ($user->usertype) {
-                    'admin-psdm' => 'admin-psdm.dashboard',
+                    'admin-HRP' => 'admin-HRP.dashboard',
                     'admin-publika' => 'admin-publika.dashboard',
+                    'admin-fundraising' => 'admin-fundraising.dashboard',
                     'member' => 'dashboard',
                     default => 'dashboard',
                 }

@@ -28,9 +28,15 @@ class DatabaseSeeder extends Seeder
         ]);
 
         User::factory()->create([
-            'name' => 'Admin PSDM',
-            'email' => 'admin_psdm@example.com',
-            'usertype' => 'admin-psdm',
+            'name' => 'Admin HRP',
+            'email' => 'admin_hrp@example.com',
+            'usertype' => 'admin-HRP',
+        ]);
+
+        User::factory()->create([
+            'name' => 'Admin Fundraising',
+            'email' => 'admin_fundraising@example.com',
+            'usertype' => 'admin-fundraising',
         ]);
 
         User::factory()->create([

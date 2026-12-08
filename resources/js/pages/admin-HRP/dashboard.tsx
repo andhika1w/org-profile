@@ -42,8 +42,8 @@ interface Props {
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
-        title: 'Dashboard PSDM',
-        href: '/admin-psdm/dashboard',
+        title: 'Dashboard HRP',
+        href: '/admin-HRP/dashboard',
     },
 ];
 
@@ -112,14 +112,14 @@ export default function Dashboard({ stats, members_by_batch, recent_members, rec
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Dashboard PSDM" />
+            <Head title="Dashboard HRP" />
 
             <div className="p-6 space-y-8">
                 {/* Header Welcome */}
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                     <div>
                         <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
-                            Dashboard PSDM
+                            Dashboard HRP
                         </h1>
                         <p className="text-sm text-gray-500 mt-1 dark:text-gray-400">
                             Kelola keanggotaan dan rekrutmen organisasi HMTI Anda.
@@ -196,7 +196,7 @@ export default function Dashboard({ stats, members_by_batch, recent_members, rec
                                     </CardDescription>
                                 </div>
                                 <Button asChild variant="outline" size="sm" className="rounded-lg">
-                                    <Link href="/admin-psdm/members">
+                                    <Link href="/admin-HRP/members">
                                         Semua Anggota
                                         <ArrowRight className="ml-2 h-4 w-4" />
                                     </Link>
@@ -240,7 +240,7 @@ export default function Dashboard({ stats, members_by_batch, recent_members, rec
                                     </CardDescription>
                                 </div>
                                 <Button asChild variant="outline" size="sm" className="rounded-lg">
-                                    <Link href="/admin-psdm/recruitment">
+                                    <Link href="/admin-HRP/recruitment">
                                         Kelola Rekrutmen
                                         <ArrowRight className="ml-2 h-4 w-4" />
                                     </Link>
@@ -283,26 +283,26 @@ export default function Dashboard({ stats, members_by_batch, recent_members, rec
                                     Pintasan Aksi
                                 </CardTitle>
                                 <CardDescription className="text-xs dark:text-gray-400">
-                                    Aksi cepat untuk manajemen PSDM.
+                                    Aksi cepat untuk manajemen HRP.
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="p-6 space-y-4">
                                 <Button asChild className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-xl py-5 h-auto text-sm font-semibold shadow-sm justify-start">
-                                    <Link href="/admin-psdm/members/create">
+                                    <Link href="/admin-HRP/members/create">
                                         <Plus className="mr-3 h-5 w-5" />
                                         Tambah Anggota Baru
                                     </Link>
                                 </Button>
 
                                 <Button asChild variant="outline" className="w-full rounded-xl py-5 h-auto text-sm font-semibold border-gray-200 dark:border-zinc-800 justify-start hover:bg-gray-50 dark:hover:bg-zinc-900">
-                                    <Link href="/admin-psdm/members">
+                                    <Link href="/admin-HRP/members">
                                         <Upload className="mr-3 h-5 w-5 text-gray-500" />
                                         Import/Export Anggota
                                     </Link>
                                 </Button>
 
                                 <Button asChild className="w-full bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl py-5 h-auto text-sm font-semibold shadow-sm justify-start">
-                                    <Link href="/admin-psdm/recruitment/create">
+                                    <Link href="/admin-HRP/recruitment/create">
                                         <Plus className="mr-3 h-5 w-5" />
                                         Buat Periode Rekrutmen
                                     </Link>

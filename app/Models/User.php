@@ -31,9 +31,14 @@ class User extends Authenticatable
         return $this->usertype === 'super-admin';
     }
 
-    public function isAdminPsdm(): bool
+    public function isAdminHrp(): bool
     {
-        return $this->usertype === 'admin-psdm';
+        return $this->usertype === 'admin-HRP';
+    }
+
+    public function isAdminFundraising(): bool
+    {
+        return $this->usertype === 'admin-fundraising';
     }
 
     public function isAdminPublika(): bool

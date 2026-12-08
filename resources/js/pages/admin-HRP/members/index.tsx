@@ -21,8 +21,8 @@ import AppLayout from "@/layouts/app-layout";
 import type { Member, BreadcrumbItem } from "@/types";
 
 const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Dashboard', href: '/admin-psdm/dashboard' },
-    { title: 'Members', href: '/admin-psdm/members' }
+    { title: 'Dashboard', href: '/admin-HRP/dashboard' },
+    { title: 'Members', href: '/admin-HRP/members' }
 ];
 
 export default function Index({ members }: { members: Member[] }) {
@@ -36,7 +36,7 @@ export default function Index({ members }: { members: Member[] }) {
     const importInputRef = useRef<HTMLInputElement>(null);
 
     const handleExport = () => {
-        window.open('/admin-psdm/members/export', '_blank');
+        window.open('/admin-HRP/members/export', '_blank');
     };
 
     const handleImportClick = () => {
@@ -49,7 +49,7 @@ export default function Index({ members }: { members: Member[] }) {
             const formData = new FormData();
             formData.append('file', file);
             
-            router.post('/admin-psdm/members/import', formData, {
+            router.post('/admin-HRP/members/import', formData, {
                 onSuccess: () => {
                     if (importInputRef.current) importInputRef.current.value = '';
                 }
@@ -59,7 +59,7 @@ export default function Index({ members }: { members: Member[] }) {
 
     const handleDelete = (id: string | number) => {
         if (confirm('Apakah Anda yakin ingin menghapus member ini?')) {
-            router.delete(`/admin-psdm/members/${id}`);
+            router.delete(`/admin-HRP/members/${id}`);
         }
     };
 
@@ -92,7 +92,7 @@ export default function Index({ members }: { members: Member[] }) {
                             Export Excel
                         </Button>
                         <Button size="sm" className="gap-2" asChild>
-                            <Link href="/admin-psdm/members/create">
+                            <Link href="/admin-HRP/members/create">
                                 <Plus className="h-4 w-4" />
                                 Tambah Member
                             </Link>
@@ -177,7 +177,7 @@ export default function Index({ members }: { members: Member[] }) {
                                                         <DropdownMenuContent align="end">
                                                             <DropdownMenuLabel>Aksi</DropdownMenuLabel>
                                                             <DropdownMenuItem
-                                                                onClick={() => router.get(`/admin-psdm/members/${m.id}/edit`)}
+                                                                onClick={() => router.get(`/admin-HRP/members/${m.id}/edit`)}
                                                                 className="cursor-pointer"
                                                             >
                                                                 <Pencil className="mr-2 h-4 w-4" />

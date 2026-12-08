@@ -54,8 +54,8 @@ class DashboardTest extends TestCase
      */
     public function test_ketua_can_access_dashboard(): void
     {
-        $user = User::factory()->create(['usertype' => 'admin-psdm']);
-        $response = $this->actingAs($user)->get(route('admin-psdm.dashboard'));
+        $user = User::factory()->create(['usertype' => 'admin-HRP']);
+        $response = $this->actingAs($user)->get(route('admin-HRP.dashboard'));
         $response->assertStatus(200);
     }
 

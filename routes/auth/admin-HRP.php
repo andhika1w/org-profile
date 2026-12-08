@@ -1,14 +1,14 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AdminPsdm\MemberController;
-use App\Http\Controllers\AdminPsdm\RecruitmentController;
-use App\Http\Controllers\AdminPsdm\DashboardController;
+use App\Http\Controllers\AdminHrp\MemberController;
+use App\Http\Controllers\AdminHrp\RecruitmentController;
+use App\Http\Controllers\AdminHrp\DashboardController;
 use Inertia\Inertia;
 
-Route::middleware(['auth', 'verified', 'redirect.usertype', 'admin-psdm'])
-    ->prefix('admin-psdm')
-    ->name('admin-psdm.')
+Route::middleware(['auth', 'verified', 'redirect.usertype', 'admin-HRP'])
+    ->prefix('admin-HRP')
+    ->name('admin-HRP.')
     ->group(function (): void {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 

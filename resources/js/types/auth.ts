@@ -2,7 +2,8 @@ export type Usertype =
     | 'member'
     | 'admin-publika'
     | 'super-admin'
-    | 'admin-psdm'
+    | 'admin-HRP'
+    | 'admin-fundraising'
 
 export type User = {
     id: number;

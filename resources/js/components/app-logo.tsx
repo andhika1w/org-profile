@@ -1,7 +1,7 @@
 import { usePage } from '@inertiajs/react'
 import AppLogoIcon from './app-logo-icon'
 
-type Usertype = 'member' | 'admin-publika' | 'super-admin' | 'admin-psdm'
+type Usertype = 'member' | 'admin-publika' | 'super-admin' | 'admin-HRP' | 'admin-fundraising'
 
 export default function AppLogo() {
     const { auth } = usePage().props as {
@@ -18,7 +18,8 @@ export default function AppLogo() {
         member: 'Mahasiswa Panel',
         'admin-publika': 'Publika Panel',
         'super-admin': 'Superadmin Panel',
-        'admin-psdm': 'PSDM Panel',
+        'admin-HRP': 'HRP Panel',
+        'admin-fundraising': 'Fundraising Panel',
     }
 
     return (

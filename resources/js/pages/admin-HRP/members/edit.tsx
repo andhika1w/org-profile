@@ -18,13 +18,13 @@ export default function Edit({ member }: Props) {
     });
 
     const breadcrumbs: BreadcrumbItem[] = [
-        { title: 'Members', href: '/admin-psdm/members' },
-        { title: 'Edit Member', href: `/admin-psdm/members/${member.id}/edit` },
+        { title: 'Members', href: '/admin-HRP/members' },
+        { title: 'Edit Member', href: `/admin-HRP/members/${member.id}/edit` },
     ];
 
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
-        patch(`/admin-psdm/members/${member.id}`);
+        patch(`/admin-HRP/members/${member.id}`);
     };
 
     return (

@@ -8,7 +8,7 @@ export default function Create() {
             <Head title="Buat Rekrutmen" />
             <div className="p-6">
                 <RecruitmentForm
-                    url="/admin-psdm/recruitment"
+                    url="/admin-HRP/recruitment"
                     method="post"
                 />
             </div>

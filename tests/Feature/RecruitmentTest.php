@@ -12,7 +12,7 @@ class RecruitmentTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected User $adminPsdm;
+    protected User $adminHrp;
     protected User $adminPublika;
     protected User $member;
 
@@ -20,27 +20,27 @@ class RecruitmentTest extends TestCase
     {
         parent::setUp();
 
-        $this->adminPsdm = User::factory()->create(['usertype' => 'admin-psdm']);
+        $this->adminHrp = User::factory()->create(['usertype' => 'admin-HRP']);
         $this->adminPublika = User::factory()->create(['usertype' => 'admin-publika']);
         $this->member = User::factory()->create(['usertype' => 'member']);
     }
 
-    public function test_admin_psdm_can_access_recruitment_index(): void
+    public function test_admin_hrp_can_access_recruitment_index(): void
     {
-        $response = $this->actingAs($this->adminPsdm)->get(route('admin-psdm.recruitment.index'));
+        $response = $this->actingAs($this->adminHrp)->get(route('admin-HRP.recruitment.index'));
         $response->assertStatus(200);
     }
 
     public function test_other_users_cannot_access_recruitment_index(): void
     {
-        $response = $this->actingAs($this->adminPublika)->get(route('admin-psdm.recruitment.index'));
+        $response = $this->actingAs($this->adminPublika)->get(route('admin-HRP.recruitment.index'));
         $response->assertStatus(302); // Redirect due to middleware
 
-        $response = $this->actingAs($this->member)->get(route('admin-psdm.recruitment.index'));
+        $response = $this->actingAs($this->member)->get(route('admin-HRP.recruitment.index'));
         $response->assertStatus(302);
     }
 
-    public function test_admin_psdm_can_create_recruitment(): void
+    public function test_admin_hrp_can_create_recruitment(): void
     {
         $recruitmentData = [
             'title' => 'Open Recruitment HMTI 2026',
@@ -55,12 +55,12 @@ class RecruitmentTest extends TestCase
             'ends_at' => now()->addDays(7)->toDateTimeString(),
         ];
 
-        $response = $this->actingAs($this->adminPsdm)->post(route('admin-psdm.recruitment.store'), $recruitmentData);
-        $response->assertRedirect(route('admin-psdm.recruitment.index'));
+        $response = $this->actingAs($this->adminHrp)->post(route('admin-HRP.recruitment.store'), $recruitmentData);
+        $response->assertRedirect(route('admin-HRP.recruitment.index'));
         $this->assertDatabaseHas('recruitments', ['title' => 'Open Recruitment HMTI 2026']);
     }
 
-    public function test_admin_psdm_can_toggle_recruitment_status(): void
+    public function test_admin_hrp_can_toggle_recruitment_status(): void
     {
         $recruitment = Recruitment::create([
             'title' => 'Test Recruitment',
@@ -68,12 +68,12 @@ class RecruitmentTest extends TestCase
             'is_active' => false,
         ]);
 
-        $response = $this->actingAs($this->adminPsdm)->patch(route('admin-psdm.recruitment.toggle', $recruitment));
+        $response = $this->actingAs($this->adminHrp)->patch(route('admin-HRP.recruitment.toggle', $recruitment));
         $response->assertRedirect();
         $this->assertTrue($recruitment->fresh()->is_active);
 
         // Toggle back
-        $response = $this->actingAs($this->adminPsdm)->patch(route('admin-psdm.recruitment.toggle', $recruitment));
+        $response = $this->actingAs($this->adminHrp)->patch(route('admin-HRP.recruitment.toggle', $recruitment));
         $response->assertRedirect();
         $this->assertFalse($recruitment->fresh()->is_active);
     }

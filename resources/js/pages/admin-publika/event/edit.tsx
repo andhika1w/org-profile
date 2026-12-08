@@ -9,9 +9,15 @@ interface Props {
 
 export default function Edit({ event }: Props) {
     return (
-        <AppLayout>
+        <AppLayout
+            breadcrumbs={[
+                { title: 'Admin Dashboard', href: '/admin-publika/dashboard' },
+                { title: 'Event Organisasi', href: '/admin-publika/event' },
+                { title: 'Edit Event', href: `/admin-publika/event/${event.id}/edit` },
+            ]}
+        >
             <Head title={`Edit Event - ${event.name}`} />
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
                 <EventForm
                     event={event}
                     url={`/admin-publika/event/${event.id}`}

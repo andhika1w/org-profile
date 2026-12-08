@@ -44,7 +44,7 @@ export default function Index({ recruitments }: Props) {
 
     const executeDelete = () => {
         if (recruitmentToDelete) {
-            router.delete(`/admin-psdm/recruitment/${recruitmentToDelete}`, {
+            router.delete(`/admin-HRP/recruitment/${recruitmentToDelete}`, {
                 onSuccess: () => {
                     setIsDeleteOpen(false)
                     setRecruitmentToDelete(null)
@@ -54,7 +54,7 @@ export default function Index({ recruitments }: Props) {
     }
 
     const toggleStatus = (id: number) => {
-        router.patch(`/admin-psdm/recruitment/${id}/toggle`, {}, {
+        router.patch(`/admin-HRP/recruitment/${id}/toggle`, {}, {
             preserveScroll: true,
         })
     }
@@ -82,7 +82,7 @@ export default function Index({ recruitments }: Props) {
                     </div>
 
                     <Button asChild className="w-full sm:w-auto bg-gray-900 hover:bg-gray-800 text-white shadow-sm rounded-lg shrink-0">
-                        <Link href="/admin-psdm/recruitment/create">
+                        <Link href="/admin-HRP/recruitment/create">
                             <Plus className="mr-2 h-4 w-4" />
                             Buat Rekrutmen
                         </Link>
@@ -153,13 +153,13 @@ export default function Index({ recruitments }: Props) {
                                                     <DropdownMenuLabel className="text-xs text-gray-400">Opsi</DropdownMenuLabel>
                                                     <DropdownMenuSeparator />
                                                     <DropdownMenuItem asChild className="cursor-pointer py-2">
-                                                        <Link href={`/admin-psdm/recruitment/${recruitment.id}/registrants`}>
+                                                        <Link href={`/admin-HRP/recruitment/${recruitment.id}/registrants`}>
                                                             <Users className="mr-2 h-4 w-4 text-blue-500" />
                                                             Lihat Pendaftar
                                                         </Link>
                                                     </DropdownMenuItem>
                                                     <DropdownMenuItem asChild className="cursor-pointer py-2">
-                                                        <Link href={`/admin-psdm/recruitment/${recruitment.id}/edit`}>
+                                                        <Link href={`/admin-HRP/recruitment/${recruitment.id}/edit`}>
                                                             <Pencil className="mr-2 h-4 w-4 text-amber-500" />
                                                             Edit
                                                         </Link>

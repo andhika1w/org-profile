@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react'
-import { Activity, LayoutGrid, UserPlus, Users } from 'lucide-react'
+import { Activity, BarChart3, HandCoins, Handshake, LayoutGrid, UserPlus, Users } from 'lucide-react'
 import { NavMain } from '@/components/nav-main'
 import { NavUser } from '@/components/nav-user'
 
@@ -14,7 +14,8 @@ import {
 } from '@/components/ui/sidebar'
 
 import { dashboard } from '@/routes'
-import adminPsdm from '@/routes/admin-psdm'
+import adminFundraising from '@/routes/admin-fundraising'
+import adminHrp from '@/routes/admin-HRP'
 import adminPublika from '@/routes/admin-publika'
 import superAdmin from '@/routes/super-admin'
 
@@ -83,27 +84,56 @@ const mainNavItems: NavItem[] = [
         usertype: ['super-admin'],
     },
 
-    // ketua navbar items
+    // HRP navbar items
     {
-        title: 'Psdm Dashboard',
-        href: adminPsdm.dashboard().url,
+        title: 'HRP Dashboard',
+        href: adminHrp.dashboard().url,
         icon: LayoutGrid,
-        usertype: ['admin-psdm'],
+        usertype: ['admin-HRP'],
     },
 
     {
         title: 'Manajemen Anggota',
-        href: '/admin-psdm/members',
+        href: '/admin-HRP/members',
         icon: Activity,
-        usertype: ['admin-psdm'],
+        usertype: ['admin-HRP'],
     },
 
     {
         title: 'Open Recruitment',
-        href: '/admin-psdm/recruitment',
+        href: '/admin-HRP/recruitment',
         icon: UserPlus,
-        usertype: ['admin-psdm'],
-    }
+        usertype: ['admin-HRP'],
+    },
+
+    // Fundraising navbar items
+    {
+        title: 'Fundraising Dashboard',
+        href: adminFundraising.dashboard().url,
+        icon: LayoutGrid,
+        usertype: ['admin-fundraising'],
+    },
+
+    {
+        title: 'Kampanye Donasi',
+        href: '/admin-fundraising/campaigns',
+        icon: HandCoins,
+        usertype: ['admin-fundraising'],
+    },
+
+    {
+        title: 'Sponsorship & Mitra',
+        href: '/admin-fundraising/sponsors',
+        icon: Handshake,
+        usertype: ['admin-fundraising'],
+    },
+
+    {
+        title: 'Laporan Pemasukan',
+        href: '/admin-fundraising/reports',
+        icon: BarChart3,
+        usertype: ['admin-fundraising'],
+    },
 
 ]
 

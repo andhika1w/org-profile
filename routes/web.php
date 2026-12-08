@@ -51,5 +51,6 @@ Route::post('/recruitment/register', [\App\Http\Controllers\PublicRecruitmentCon
 require __DIR__.'/settings.php';
 require __DIR__.'/auth/member.php';
 require __DIR__.'/auth/admin-publika.php';
-require __DIR__.'/auth/admin-psdm.php';
+require __DIR__.'/auth/admin-HRP.php';
+require __DIR__.'/auth/admin-fundraising.php';
 require __DIR__.'/auth/super-admin.php';

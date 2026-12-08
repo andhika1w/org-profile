@@ -48,7 +48,7 @@ export default function Registrants({ recruitment, registrants }: Props) {
     })
 
     const handleExport = () => {
-        window.open(`/admin-psdm/recruitment/${recruitment.id}/export`, '_blank')
+        window.open(`/admin-HRP/recruitment/${recruitment.id}/export`, '_blank')
     }
 
     const getFieldValue = (registrant: Registrant, field: RegistrationField) => {
@@ -64,7 +64,7 @@ export default function Registrants({ recruitment, registrants }: Props) {
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                     <div className="flex items-center gap-4">
                         <Button asChild variant="ghost" size="icon" className="rounded-full hover:bg-gray-100">
-                            <Link href="/admin-psdm/recruitment">
+                            <Link href="/admin-HRP/recruitment">
                                 <ArrowLeft className="w-5 h-5 text-gray-600" />
                             </Link>
                         </Button>

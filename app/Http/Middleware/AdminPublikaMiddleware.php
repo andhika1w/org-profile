@@ -20,7 +20,8 @@ class AdminPublikaMiddleware
             return redirect()->route(
                 match ($user->usertype) {
                     'super-admin' => 'super-admin.dashboard',
-                    'admin-psdm' => 'admin-psdm.dashboard',
+                    'admin-HRP' => 'admin-HRP.dashboard',
+                    'admin-fundraising' => 'admin-fundraising.dashboard',
                     'member' => 'dashboard',
                     default => 'dashboard',
                 }

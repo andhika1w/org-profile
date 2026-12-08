@@ -57,8 +57,10 @@ export default function Index({ users }: Props) {
                 return <Badge className="bg-indigo-100 text-indigo-700 hover:bg-indigo-100 border-0 text-xs font-semibold">Ketua Umum</Badge>
             case 'admin-publika':
                 return <Badge className="bg-blue-100 text-blue-700 hover:bg-blue-100 border-0 text-xs font-semibold">Koor Publika</Badge>
-            case 'admin-psdm':
-                return <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100 border-0 text-xs font-semibold">Koor PSDM</Badge>
+            case 'admin-HRP':
+                return <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100 border-0 text-xs font-semibold">Koor HRP</Badge>
+            case 'admin-fundraising':
+                return <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-100 border-0 text-xs font-semibold">Koor Fundraising</Badge>
             case 'member':
                 return <Badge variant="secondary" className="text-xs font-semibold">Anggota</Badge>
             default:

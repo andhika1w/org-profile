@@ -1,24 +1,24 @@
 <?php
 
-namespace App\Http\Controllers\AdminPsdm;
+namespace App\Http\Controllers\AdminHrp;
 
 use App\Http\Controllers\Controller;
 use App\Models\Member;
-use App\Http\Requests\AdminPsdm\MemberRequest;
+use App\Http\Requests\AdminHrp\MemberRequest;
 use Inertia\Inertia;
 
 class MemberController extends Controller
 {
     public function index()
     {
-        return Inertia::render('admin-psdm/members/index', [
+        return Inertia::render('admin-HRP/members/index', [
             'members' => Member::latest()->get()
         ]);
     }
 
     public function create()
     {
-        return Inertia::render('admin-psdm/members/create');
+        return Inertia::render('admin-HRP/members/create');
     }
 
     public function store(MemberRequest $request)
@@ -26,13 +26,13 @@ class MemberController extends Controller
         Member::create($request->validated());
 
         return redirect()
-            ->route('admin-psdm.members.index')
+            ->route('admin-HRP.members.index')
             ->with('message', 'Member berhasil ditambahkan');
     }
 
     public function edit(Member $member)
     {
-        return Inertia::render('admin-psdm/members/edit', [
+        return Inertia::render('admin-HRP/members/edit', [
             'member' => $member
         ]);
     }
@@ -42,7 +42,7 @@ class MemberController extends Controller
         $member->update($request->validated());
 
         return redirect()
-            ->route('admin-psdm.members.index')
+            ->route('admin-HRP.members.index')
             ->with('message', 'Member berhasil diperbarui');
     }
 

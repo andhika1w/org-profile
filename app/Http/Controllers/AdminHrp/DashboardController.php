@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\AdminPsdm;
+namespace App\Http\Controllers\AdminHrp;
 
 use App\Http\Controllers\Controller;
 use App\Models\Member;
@@ -41,7 +41,7 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
-        return Inertia::render('admin-psdm/dashboard', [
+        return Inertia::render('admin-HRP/dashboard', [
             'stats'              => $stats,
             'members_by_batch'   => $members_by_batch,
             'recent_members'     => $recent_members,

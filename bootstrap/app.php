@@ -24,7 +24,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'super-admin'       => \App\Http\Middleware\SuperAdminMiddleware::class,
             'admin-publika'     => \App\Http\Middleware\AdminPublikaMiddleware::class,
-            'admin-psdm'        => \App\Http\Middleware\AdminPsdmMiddleware::class,
+            'admin-HRP'         => \App\Http\Middleware\AdminHrpMiddleware::class,
+            'admin-fundraising' => \App\Http\Middleware\AdminFundraisingMiddleware::class,
             'member'            => \App\Http\Middleware\MemberMiddleware::class,
             'redirect.usertype' => \App\Http\Middleware\RedirectUsertype::class,
         ]);

@@ -26,7 +26,7 @@ export default function Edit({ recruitment }: Props) {
                         ...recruitment,
                         max_registrants: recruitment.max_registrants ?? '',
                     }}
-                    url={`/admin-psdm/recruitment/${recruitment.id}`}
+                    url={`/admin-HRP/recruitment/${recruitment.id}`}
                     method="put"
                 />
             </div>

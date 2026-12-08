@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\AdminPsdm;
+namespace App\Http\Requests\AdminHrp;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;

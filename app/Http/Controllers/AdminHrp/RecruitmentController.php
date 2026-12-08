@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\AdminPsdm;
+namespace App\Http\Controllers\AdminHrp;
 
 use App\Http\Controllers\Controller;
 use App\Models\Recruitment;
@@ -13,14 +13,14 @@ class RecruitmentController extends Controller
 {
     public function index()
     {
-        return Inertia::render('admin-psdm/recruitment/index', [
+        return Inertia::render('admin-HRP/recruitment/index', [
             'recruitments' => Recruitment::withCount('registrants')->latest()->get(),
         ]);
     }
 
     public function create()
     {
-        return Inertia::render('admin-psdm/recruitment/create');
+        return Inertia::render('admin-HRP/recruitment/create');
     }
 
     public function store(Request $request)
@@ -41,13 +41,13 @@ class RecruitmentController extends Controller
         Recruitment::create($data);
 
         return redirect()
-            ->route('admin-psdm.recruitment.index')
+            ->route('admin-HRP.recruitment.index')
             ->with('success', 'Rekrutmen berhasil dibuat.');
     }
 
     public function edit(Recruitment $recruitment)
     {
-        return Inertia::render('admin-psdm/recruitment/edit', [
+        return Inertia::render('admin-HRP/recruitment/edit', [
             'recruitment' => $recruitment,
         ]);
     }
@@ -70,7 +70,7 @@ class RecruitmentController extends Controller
         $recruitment->update($data);
 
         return redirect()
-            ->route('admin-psdm.recruitment.index')
+            ->route('admin-HRP.recruitment.index')
             ->with('success', 'Rekrutmen berhasil diperbarui.');
     }
 
@@ -100,7 +100,7 @@ class RecruitmentController extends Controller
     {
         $registrants = $recruitment->registrants()->latest()->paginate(20);
 
-        return Inertia::render('admin-psdm/recruitment/registrants', [
+        return Inertia::render('admin-HRP/recruitment/registrants', [
             'recruitment' => $recruitment,
             'registrants' => $registrants,
         ]);

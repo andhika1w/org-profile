@@ -1,8 +1,17 @@
-import { useForm } from '@inertiajs/react'
-import { Save, Image as ImageIcon, ArrowLeft, Plus, Trash2 } from 'lucide-react'
-import type { FormEvent, ChangeEvent } from 'react'
+import { Link, useForm } from '@inertiajs/react'
+import {
+    ArrowLeft,
+    Image as ImageIcon,
+    Loader2,
+    Plus,
+    RotateCcw,
+    Save,
+    Trash2,
+    Upload,
+} from 'lucide-react'
+import type { ChangeEvent, FormEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
-// Import Shadcn UI Components
 import { Button } from '@/components/ui/button'
 import {
     Card,
@@ -45,13 +54,16 @@ type Props = {
 }
 
 export default function EventForm({ event, url, method }: Props) {
+    const fileInputRef = useRef<HTMLInputElement>(null)
+    const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+
     const { data, setData, post, processing, errors } = useForm<EventFormData>({
         _method: method === 'put' ? 'put' : undefined,
         name: event?.name ?? '',
         description: event?.description ?? '',
         image: null,
         registration_fields: event?.registration_fields ?? [
-            { name: 'Nama Lengkap', type: 'text', required: true }
+            { name: 'Nama Lengkap', type: 'text', required: true },
         ],
         status: event?.status ?? 'coming_soon',
         max_participants: event?.max_participants ?? '',
@@ -60,6 +72,16 @@ export default function EventForm({ event, url, method }: Props) {
         meta_description: event?.meta_description ?? '',
         keywords: event?.keywords ?? '',
     })
+
+    useEffect(() => {
+        return () => {
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl)
+            }
+        }
+    }, [previewUrl])
+
+    const activeImageUrl = previewUrl ?? (event?.image ? `/storage/${event.image}` : null)
 
     const handleNameChange = (e: ChangeEvent<HTMLInputElement>) => {
         const newName = e.target.value
@@ -77,8 +99,27 @@ export default function EventForm({ event, url, method }: Props) {
         }
     }
 
+    const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0] ?? null
+        if (file) {
+            setData('image', file)
+            setPreviewUrl(URL.createObjectURL(file))
+        }
+    }
+
+    const clearSelectedImage = () => {
+        setData('image', null)
+        setPreviewUrl(null)
+        if (fileInputRef.current) {
+            fileInputRef.current.value = ''
+        }
+    }
+
     const addField = () => {
-        const newFields = [...data.registration_fields, { name: '', type: 'text', required: true } as RegistrationField]
+        const newFields = [
+            ...data.registration_fields,
+            { name: '', type: 'text', required: true } as RegistrationField,
+        ]
         setData('registration_fields', newFields)
     }
 
@@ -102,36 +143,38 @@ export default function EventForm({ event, url, method }: Props) {
     }
 
     return (
-        <form onSubmit={submit} className="max-w-7xl mx-auto pb-10">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4">
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight text-gray-900">
-                        {event ? 'Edit Event' : 'Create New Event'}
+        <form onSubmit={submit} className="mx-auto max-w-7xl space-y-6 pb-10">
+            {/* Page Header */}
+            <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+                <div className="space-y-1">
+                    <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+                        {event ? 'Edit Event' : 'Buat Event Baru'}
                     </h1>
-                    <p className="text-sm text-gray-500 mt-1">
-                        Lengkapi informasi detail event, form pendaftaran, dan metadata SEO.
+                    <p className="text-sm text-muted-foreground">
+                        Lengkapi informasi detail event, form pendaftaran, banner, dan metadata SEO.
                     </p>
                 </div>
 
-                <div className="flex items-center gap-3 w-full sm:w-auto">
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => window.history.back()}
-                        disabled={processing}
-                        className="flex-1 sm:flex-none hover:bg-gray-100"
-                    >
-                        <ArrowLeft className="w-4 h-4 mr-2" />
-                        Kembali
+                <div className="flex w-full items-center gap-3 sm:w-auto">
+                    <Button asChild variant="outline" className="flex-1 sm:flex-none">
+                        <Link href="/admin-publika/event">
+                            <ArrowLeft />
+                            Kembali
+                        </Link>
                     </Button>
                     <Button
                         type="submit"
-                        className="bg-gray-900 hover:bg-gray-800 text-white flex-1 sm:flex-none shadow-md transition-all active:scale-95"
                         disabled={processing}
+                        className="flex-1 sm:flex-none"
                     >
-                        {processing ? 'Menyimpan...' : (
+                        {processing ? (
                             <>
-                                <Save className="w-4 h-4 mr-2" />
+                                <Loader2 className="animate-spin" />
+                                Menyimpan...
+                            </>
+                        ) : (
+                            <>
+                                <Save />
                                 Simpan Event
                             </>
                         )}
@@ -139,211 +182,368 @@ export default function EventForm({ event, url, method }: Props) {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <div className="lg:col-span-2 space-y-8">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                {/* Left Column */}
+                <div className="space-y-6 lg:col-span-2">
                     {/* General Information */}
-                    <Card className="shadow-sm border-gray-200 rounded-xl overflow-hidden">
-                        <CardHeader className="border-b bg-gray-50/40">
-                            <CardTitle className="text-lg font-bold text-gray-800">Informasi Umum</CardTitle>
+                    <Card className="gap-0 overflow-hidden py-0">
+                        <CardHeader className="border-b bg-muted/40 px-6 py-4">
+                            <CardTitle className="text-base">Informasi Umum</CardTitle>
+                            <CardDescription className="text-xs">
+                                Detail utama yang akan ditampilkan di halaman publik event.
+                            </CardDescription>
                         </CardHeader>
-                        <CardContent className="space-y-6 pt-6">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <CardContent className="space-y-5 p-6">
+                            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                                 <div className="space-y-2 md:col-span-2">
-                                    <Label htmlFor="name" className="text-gray-700 font-bold">Nama Event</Label>
+                                    <Label htmlFor="name">
+                                        Nama Event <span className="text-destructive">*</span>
+                                    </Label>
                                     <Input
                                         id="name"
                                         placeholder="Contoh: Webinar Cyber Security 2026"
                                         value={data.name}
                                         onChange={handleNameChange}
-                                        className={errors.name ? "border-red-500" : "focus:ring-2 focus:ring-gray-900"}
+                                        aria-invalid={Boolean(errors.name)}
                                     />
-                                    {errors.name && <p className="text-xs text-red-500 font-medium">{errors.name}</p>}
+                                    {errors.name && (
+                                        <p className="text-xs font-medium text-destructive">
+                                            {errors.name}
+                                        </p>
+                                    )}
                                 </div>
 
-                                <div className="space-y-4">
-                                    <Label className="text-gray-700 font-bold">Status Pendaftaran</Label>
-                                    <div className="flex items-center gap-4 p-3 border rounded-lg bg-gray-50/50">
-                                        <Select 
-                                            value={data.status} 
-                                            onValueChange={(val: 'open' | 'closed') => setData('status', val)}
-                                        >
-                                            <SelectTrigger className="bg-white">
-                                                <SelectValue placeholder="Pilih Status" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="coming_soon">Coming Soon</SelectItem>
-                                                <SelectItem value="open">Dibuka</SelectItem>
-                                                <SelectItem value="closed">Ditutup</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="status">Status Pendaftaran</Label>
+                                    <Select
+                                        value={data.status}
+                                        onValueChange={(val: 'open' | 'closed' | 'coming_soon') =>
+                                            setData('status', val)
+                                        }
+                                    >
+                                        <SelectTrigger id="status" className="dark:bg-input/30">
+                                            <SelectValue placeholder="Pilih Status" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="coming_soon">Coming Soon</SelectItem>
+                                            <SelectItem value="open">Dibuka</SelectItem>
+                                            <SelectItem value="closed">Ditutup</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                    {errors.status && (
+                                        <p className="text-xs font-medium text-destructive">
+                                            {errors.status}
+                                        </p>
+                                    )}
                                 </div>
 
-                                <div className="space-y-4">
-                                    <Label htmlFor="max_participants" className="text-gray-700 font-bold">Batas Peserta (Opsional)</Label>
-                                    <div className="flex items-center gap-4 p-3 border rounded-lg bg-gray-50/50">
-                                        <Input
-                                            id="max_participants"
-                                            type="number"
-                                            placeholder="Kosongkan jika tidak ada batas"
-                                            value={data.max_participants}
-                                            onChange={(e) => setData('max_participants', e.target.value === '' ? '' : parseInt(e.target.value))}
-                                            className="bg-white"
-                                        />
-                                    </div>
-                                    {errors.max_participants && <p className="text-xs text-red-500 font-medium">{errors.max_participants}</p>}
+                                <div className="space-y-2">
+                                    <Label htmlFor="max_participants">
+                                        Batas Peserta (Opsional)
+                                    </Label>
+                                    <Input
+                                        id="max_participants"
+                                        type="number"
+                                        min={1}
+                                        placeholder="Kosongkan jika tidak dibatasi"
+                                        value={data.max_participants}
+                                        onChange={(e) =>
+                                            setData(
+                                                'max_participants',
+                                                e.target.value === ''
+                                                    ? ''
+                                                    : parseInt(e.target.value, 10),
+                                            )
+                                        }
+                                        aria-invalid={Boolean(errors.max_participants)}
+                                    />
+                                    {errors.max_participants && (
+                                        <p className="text-xs font-medium text-destructive">
+                                            {errors.max_participants}
+                                        </p>
+                                    )}
                                 </div>
                             </div>
 
                             <div className="space-y-2">
-                                <Label htmlFor="description" className="text-gray-700 font-bold">Deskripsi Event</Label>
+                                <Label htmlFor="description">
+                                    Deskripsi Event <span className="text-destructive">*</span>
+                                </Label>
                                 <Textarea
                                     id="description"
                                     placeholder="Jelaskan detail event, agenda, pembicara, dsb..."
                                     rows={6}
                                     value={data.description}
                                     onChange={handleDescriptionChange}
-                                    className={errors.description ? "border-red-500" : "focus:ring-2 focus:ring-gray-900"}
+                                    aria-invalid={Boolean(errors.description)}
                                 />
-                                {errors.description && <p className="text-xs text-red-500 font-medium">{errors.description}</p>}
+                                {errors.description && (
+                                    <p className="text-xs font-medium text-destructive">
+                                        {errors.description}
+                                    </p>
+                                )}
                             </div>
                         </CardContent>
                     </Card>
 
                     {/* Dynamic Form Builder */}
-                    <Card className="shadow-sm border-gray-200 rounded-xl overflow-hidden">
-                        <CardHeader className="border-b bg-gray-50/40 flex flex-row items-center justify-between">
-                            <div>
-                                <CardTitle className="text-lg font-bold text-gray-800">Form Pendaftaran Otomatis</CardTitle>
-                                <CardDescription>Tentukan data yang wajib diisi oleh pendaftar.</CardDescription>
+                    <Card className="gap-0 overflow-hidden py-0">
+                        <CardHeader className="flex flex-row items-center justify-between gap-4 border-b bg-muted/40 px-6 py-4">
+                            <div className="space-y-0.5">
+                                <CardTitle className="text-base">
+                                    Form Pendaftaran Otomatis
+                                </CardTitle>
+                                <CardDescription className="text-xs">
+                                    Tentukan kolom data yang wajib diisi oleh pendaftar event.
+                                </CardDescription>
                             </div>
-                            <Button type="button" onClick={addField} variant="outline" size="sm" className="bg-white hover:bg-gray-100 text-gray-900 font-bold border-gray-300">
-                                <Plus className="w-4 h-4 mr-1.5" />
+                            <Button
+                                type="button"
+                                onClick={addField}
+                                variant="outline"
+                                size="sm"
+                                className="shrink-0"
+                            >
+                                <Plus />
                                 Tambah Field
                             </Button>
                         </CardHeader>
-                        <CardContent className="pt-6 space-y-4">
+                        <CardContent className="space-y-4 p-6">
                             {data.registration_fields.map((field, index) => (
-                                <div key={index} className="group relative flex flex-col md:flex-row gap-4 p-5 items-end border border-gray-200 rounded-xl bg-white hover:border-gray-400 transition-all shadow-sm hover:shadow-md">
-                                    <div className="flex-1 w-full space-y-2">
-                                        <Label className="text-xs font-bold text-gray-400 uppercase tracking-widest">Label Field</Label>
-                                        <Input
-                                            placeholder="Nama Lengkap / Instansi"
-                                            value={field.name}
-                                            onChange={(e) => updateField(index, { name: e.target.value })}
-                                            className="bg-gray-50/50 border-gray-200 focus:bg-white transition-colors"
-                                        />
-                                    </div>
-                                    <div className="w-full md:w-40 space-y-2">
-                                        <Label className="text-xs font-bold text-gray-400 uppercase tracking-widest">Tipe Form</Label>
-                                        <Select 
-                                            value={field.type} 
-                                            onValueChange={(val: RegistrationField['type']) => updateField(index, { type: val })}
-                                        >
-                                            <SelectTrigger className="bg-gray-50/50 border-gray-200">
-                                                <SelectValue />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="text">Text</SelectItem>
-                                                <SelectItem value="number">Numeric</SelectItem>
-                                                <SelectItem value="email">Email</SelectItem>
-                                                <SelectItem value="textarea">Paragraph</SelectItem>
-                                                <SelectItem value="select">Dropdown</SelectItem>
-                                                <SelectItem value="radio">Radio Button</SelectItem>
-                                                <SelectItem value="checkbox">Checkbox</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
-                                    <div className="w-full md:w-32 space-y-2">
-                                        <Label className="text-xs font-bold text-gray-400 uppercase tracking-widest italic flex items-center justify-between">
-                                            Required?
-                                        </Label>
-                                        <div className="flex items-center justify-center p-2 rounded-md border border-gray-100 bg-gray-50/50 h-10">
-                                            <Switch 
-                                                checked={field.required}
-                                                onCheckedChange={(val) => updateField(index, { required: val })}
+                                <div
+                                    key={index}
+                                    className="space-y-4 rounded-xl border bg-muted/20 p-4 transition-colors hover:border-foreground/20"
+                                >
+                                    <div className="flex flex-col gap-4 md:flex-row md:items-end">
+                                        <div className="flex-1 space-y-2">
+                                            <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                                                Label Field
+                                            </Label>
+                                            <Input
+                                                placeholder="Contoh: Nama Lengkap / Instansi"
+                                                value={field.name}
+                                                onChange={(e) =>
+                                                    updateField(index, { name: e.target.value })
+                                                }
                                             />
                                         </div>
+
+                                        <div className="w-full space-y-2 md:w-44">
+                                            <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                                                Tipe Form
+                                            </Label>
+                                            <Select
+                                                value={field.type}
+                                                onValueChange={(
+                                                    val: RegistrationField['type'],
+                                                ) => updateField(index, { type: val })}
+                                            >
+                                                <SelectTrigger className="dark:bg-input/30">
+                                                    <SelectValue />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="text">Text</SelectItem>
+                                                    <SelectItem value="number">Numeric</SelectItem>
+                                                    <SelectItem value="email">Email</SelectItem>
+                                                    <SelectItem value="textarea">
+                                                        Paragraph
+                                                    </SelectItem>
+                                                    <SelectItem value="select">Dropdown</SelectItem>
+                                                    <SelectItem value="radio">
+                                                        Radio Button
+                                                    </SelectItem>
+                                                    <SelectItem value="checkbox">Checkbox</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+
+                                        <div className="flex items-center justify-between gap-3 md:justify-start">
+                                            <div className="space-y-2">
+                                                <Label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                                                    Wajib
+                                                </Label>
+                                                <div className="flex h-9 items-center px-1">
+                                                    <Switch
+                                                        checked={field.required}
+                                                        onCheckedChange={(val) =>
+                                                            updateField(index, { required: val })
+                                                        }
+                                                    />
+                                                </div>
+                                            </div>
+
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="icon"
+                                                onClick={() => removeField(index)}
+                                                className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                                                disabled={data.registration_fields.length === 1}
+                                                aria-label="Hapus field"
+                                            >
+                                                <Trash2 className="size-4" />
+                                            </Button>
+                                        </div>
                                     </div>
-                                    
-                                    {(['select', 'radio', 'checkbox'].includes(field.type)) && (
-                                        <div className="w-full md:col-span-3 space-y-2 mt-2 md:mt-0">
-                                            <Label className="text-xs font-bold text-gray-400 uppercase tracking-widest">Opsi (Pisahkan dengan koma)</Label>
+
+                                    {['select', 'radio', 'checkbox'].includes(field.type) && (
+                                        <div className="space-y-2">
+                                            <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                                                Opsi Pilihan (Pisahkan dengan koma)
+                                            </Label>
                                             <Input
                                                 placeholder="Pilihan 1, Pilihan 2, Pilihan 3"
                                                 value={field.options || ''}
-                                                onChange={(e) => updateField(index, { options: e.target.value })}
-                                                className="bg-gray-50/50 border-gray-200 focus:bg-white transition-colors"
+                                                onChange={(e) =>
+                                                    updateField(index, { options: e.target.value })
+                                                }
                                             />
                                         </div>
                                     )}
-
-                                    <Button 
-                                        type="button" 
-                                        variant="ghost" 
-                                        size="icon" 
-                                        onClick={() => removeField(index)}
-                                        className="text-red-400 hover:text-red-600 hover:bg-red-50 transition-colors"
-                                        disabled={data.registration_fields.length === 1}
-                                    >
-                                        <Trash2 className="w-4 h-4" />
-                                    </Button>
                                 </div>
                             ))}
                         </CardContent>
                     </Card>
                 </div>
 
-                <div className="lg:col-span-1 space-y-8">
-                    {/* Media */}
-                    <Card className="shadow-sm border-gray-200 rounded-xl overflow-hidden bg-white">
-                        <CardHeader className="border-b bg-gray-50/40">
-                            <CardTitle className="text-lg font-bold text-gray-800">Banner / Media</CardTitle>
+                {/* Right Column */}
+                <div className="space-y-6 lg:col-span-1">
+                    {/* Banner / Media */}
+                    <Card className="gap-0 overflow-hidden py-0">
+                        <CardHeader className="border-b bg-muted/40 px-6 py-4">
+                            <CardTitle className="text-base">Banner / Media</CardTitle>
+                            <CardDescription className="text-xs">
+                                Rasio 16:9 direkomendasikan (JPG, PNG, WEBP • Maks. 2MB).
+                            </CardDescription>
                         </CardHeader>
-                        <CardContent className="pt-6 space-y-4">
-                            <div className="relative group overflow-hidden rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 aspect-video flex items-center justify-center hover:border-gray-900 transition-all">
-                                {event?.image && !data.image && (
-                                    <img src={`/storage/${event.image}`} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                                )}
-                                <div className="z-10 text-center p-4">
-                                    <ImageIcon className="w-8 h-8 mx-auto text-gray-400 mb-2 group-hover:text-gray-900" />
-                                    <p className="text-xs font-bold text-gray-600">Klik untuk upload gambar</p>
+                        <CardContent className="space-y-4 p-6">
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                className="hidden"
+                                onChange={handleFileChange}
+                            />
+
+                            {activeImageUrl ? (
+                                <div className="space-y-3">
+                                    <button
+                                        type="button"
+                                        onClick={() => fileInputRef.current?.click()}
+                                        className="group relative block aspect-video w-full overflow-hidden rounded-lg border bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                    >
+                                        <img
+                                            src={activeImageUrl}
+                                            alt={data.name || 'Preview banner event'}
+                                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                        />
+                                        <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-black/55 text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                                            <Upload className="size-5" />
+                                            <span className="text-xs font-medium">
+                                                Klik untuk ganti gambar
+                                            </span>
+                                        </div>
+                                    </button>
+
+                                    <div className="flex items-center justify-between gap-2">
+                                        <p className="truncate text-xs text-muted-foreground">
+                                            {data.image ? data.image.name : 'Banner saat ini'}
+                                        </p>
+                                        <div className="flex shrink-0 items-center gap-2">
+                                            {data.image && (
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    onClick={clearSelectedImage}
+                                                    className="h-8 px-2.5 text-xs"
+                                                >
+                                                    <RotateCcw className="size-3.5" />
+                                                    Batal
+                                                </Button>
+                                            )}
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={() => fileInputRef.current?.click()}
+                                                className="h-8 px-2.5 text-xs"
+                                            >
+                                                <Upload className="size-3.5" />
+                                                Ganti
+                                            </Button>
+                                        </div>
+                                    </div>
                                 </div>
-                                <Input
-                                    type="file"
-                                    className="absolute inset-0 opacity-0 cursor-pointer h-full"
-                                    onChange={(e) => setData('image', e.target.files?.[0] ?? null)}
-                                />
-                            </div>
-                            {errors.image && <p className="text-xs text-red-500 font-bold">{errors.image}</p>}
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={() => fileInputRef.current?.click()}
+                                    className="group flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border bg-muted/30 p-6 text-center transition-colors hover:border-foreground/40 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                >
+                                    <div className="flex size-10 items-center justify-center rounded-full border bg-background text-muted-foreground transition-colors group-hover:text-foreground">
+                                        <ImageIcon className="size-5" />
+                                    </div>
+                                    <div className="space-y-0.5">
+                                        <p className="text-sm font-medium text-foreground">
+                                            Klik untuk upload banner
+                                        </p>
+                                        <p className="text-xs text-muted-foreground">
+                                            JPG, PNG, atau WEBP (maks. 2MB)
+                                        </p>
+                                    </div>
+                                </button>
+                            )}
+
+                            {errors.image && (
+                                <p className="text-xs font-medium text-destructive">
+                                    {errors.image}
+                                </p>
+                            )}
                         </CardContent>
                     </Card>
 
                     {/* SEO */}
-                    <Card className="shadow-sm border-gray-200 rounded-xl overflow-hidden bg-white">
-                        <CardHeader className="border-b bg-gray-50/40">
-                            <CardTitle className="text-lg font-bold text-gray-800">SEO & Metadata</CardTitle>
+                    <Card className="gap-0 overflow-hidden py-0">
+                        <CardHeader className="border-b bg-muted/40 px-6 py-4">
+                            <CardTitle className="text-base">SEO & Metadata</CardTitle>
+                            <CardDescription className="text-xs">
+                                Optimasi tampilan event di mesin pencari.
+                            </CardDescription>
                         </CardHeader>
-                        <CardContent className="pt-6 space-y-6">
+                        <CardContent className="space-y-5 p-6">
                             <div className="space-y-2">
-                                <Label htmlFor="meta_title" className="text-xs font-bold text-gray-400 uppercase tracking-widest">Meta Title (URL Slug)</Label>
+                                <Label
+                                    htmlFor="meta_title"
+                                    className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+                                >
+                                    Meta Title (URL Slug)
+                                </Label>
                                 <Input
                                     id="meta_title"
                                     value={data.meta_title}
                                     onChange={(e) => setData('meta_title', e.target.value)}
-                                    className="bg-gray-50/50 focus:bg-white text-sm"
+                                    placeholder="webinar-cyber-security-2026"
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="meta_description" className="text-xs font-bold text-gray-400 uppercase tracking-widest">Meta Description</Label>
+                                <Label
+                                    htmlFor="meta_description"
+                                    className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+                                >
+                                    Meta Description
+                                </Label>
                                 <Textarea
                                     id="meta_description"
                                     rows={4}
                                     value={data.meta_description}
                                     onChange={(e) => setData('meta_description', e.target.value)}
-                                    className="bg-gray-50/50 focus:bg-white text-sm resize-none"
+                                    placeholder="Tulis ringkasan singkat untuk hasil pencarian Google..."
+                                    className="resize-none"
                                 />
-                                <p className="text-[10px] text-gray-400 px-1">Tulis ringkasan singkat untuk hasil pencarian Google.</p>
+                                <p className="text-xs text-muted-foreground">
+                                    {data.meta_description.length}/160 karakter direkomendasikan.
+                                </p>
                             </div>
                         </CardContent>
                     </Card>

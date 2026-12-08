@@ -19,7 +19,8 @@ class RedirectUsertype
         $dashboards = [
             'super-admin' => 'super-admin.dashboard',
             'admin-publika' => 'admin-publika.dashboard',
-            'admin-psdm' => 'admin-psdm.dashboard',
+            'admin-HRP' => 'admin-HRP.dashboard',
+            'admin-fundraising' => 'admin-fundraising.dashboard',
             'member' => 'dashboard',
         ];
 
@@ -36,9 +37,10 @@ class RedirectUsertype
         }
 
         $restrictedPaths = match ($usertype) {
-            'admin-publika' => ['super-admin/*', 'admin-psdm/*'],
-            'admin-psdm' => ['admin-publika/*', 'super-admin/*'],
-            'member' => ['admin-publika/*', 'super-admin/*', 'admin-psdm/*'],
+            'admin-publika' => ['super-admin/*', 'admin-HRP/*', 'admin-fundraising/*'],
+            'admin-HRP' => ['admin-publika/*', 'super-admin/*', 'admin-fundraising/*'],
+            'admin-fundraising' => ['admin-publika/*', 'super-admin/*', 'admin-HRP/*'],
+            'member' => ['admin-publika/*', 'super-admin/*', 'admin-HRP/*', 'admin-fundraising/*'],
             default => [],
         };
 
