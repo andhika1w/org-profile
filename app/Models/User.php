@@ -14,6 +14,14 @@ class User extends Authenticatable
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
 
+    public const DIVISIONS = [
+        'BPH' => 'BPH (Badan Pengurus Harian)',
+        'Publika' => 'Publika (Publikasi & Dokumentasi)',
+        'HRP' => 'HRP (Human Resource & People)',
+        'Fundraising' => 'Fundraising (Galang Dana & Sponsorship)',
+        'RITEK' => 'RITEK (Riset & Teknologi)',
+    ];
+
     /**
      * The attributes that are mass assignable.
      *
@@ -24,6 +32,7 @@ class User extends Authenticatable
         'email',
         'password',
         'usertype',
+        'division',
     ];
 
     public function isSuperAdmin(): bool

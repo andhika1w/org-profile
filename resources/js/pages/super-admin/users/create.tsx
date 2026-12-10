@@ -1,5 +1,14 @@
 import { Head, Link, useForm } from '@inertiajs/react'
-import { ArrowLeft, Eye, EyeOff, Loader2, Save, ShieldCheck, UserPlus } from 'lucide-react'
+import {
+    ArrowLeft,
+    Building2,
+    Eye,
+    EyeOff,
+    Loader2,
+    Save,
+    ShieldCheck,
+    UserPlus,
+} from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import {
@@ -22,6 +31,10 @@ import {
 import { Separator } from '@/components/ui/separator'
 import AppLayout from '@/layouts/app-layout'
 
+interface Props {
+    divisions: Record<string, string>
+}
+
 const ROLE_DESCRIPTIONS: Record<string, string> = {
     'super-admin': 'Akses penuh ke seluruh panel Super Admin, statistik organisasi, dan manajemen akun.',
     'admin-publika': 'Mengelola event organisasi, peserta event, artikel blog, kategori, dan tag.',
@@ -30,7 +43,14 @@ const ROLE_DESCRIPTIONS: Record<string, string> = {
     member: 'Akses dashboard anggota dan pengaturan profil akun pribadi.',
 }
 
-export default function Create() {
+const DEFAULT_ROLE_DIVISION: Record<string, string> = {
+    'super-admin': 'BPH',
+    'admin-publika': 'Publika',
+    'admin-HRP': 'HRP',
+    'admin-fundraising': 'Fundraising',
+}
+
+export default function Create({ divisions }: Props) {
     const [showPassword, setShowPassword] = useState(false)
     const [showPasswordConfirmation, setShowPasswordConfirmation] = useState(false)
 
@@ -39,8 +59,18 @@ export default function Create() {
         email: '',
         password: '',
         password_confirmation: '',
-        usertype: 'admin-publika',
+        usertype: 'member',
+        division: '',
     })
+
+    const handleRoleChange = (val: string) => {
+        const defaultDivision = DEFAULT_ROLE_DIVISION[val]
+        setData((prev) => ({
+            ...prev,
+            usertype: val,
+            division: defaultDivision ?? prev.division,
+        }))
+    }
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault()
@@ -50,7 +80,7 @@ export default function Create() {
     return (
         <AppLayout
             breadcrumbs={[
-                { title: 'Manajemen Koordinator', href: '/super-admin/users' },
+                { title: 'Manajemen Akun & Koor', href: '/super-admin/users' },
                 { title: 'Tambah Akun', href: '/super-admin/users/create' },
             ]}
         >
@@ -62,10 +92,10 @@ export default function Create() {
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div className="space-y-1">
                             <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-                                Tambah Akun Pengurus
+                                Tambah Akun Baru
                             </h1>
                             <p className="text-sm text-muted-foreground">
-                                Daftarkan akun baru dan tentukan hak akses divisinya di sistem HMTI.
+                                Daftarkan akun anggota atau pengurus, lalu tentukan hak akses serta divisi penempatannya.
                             </p>
                         </div>
 
@@ -85,16 +115,16 @@ export default function Create() {
                                     <UserPlus className="size-4" />
                                 </div>
                                 <div className="space-y-0.5">
-                                    <CardTitle className="text-base">Detail Akun</CardTitle>
+                                    <CardTitle className="text-base">Detail Akun &amp; Penempatan Divisi</CardTitle>
                                     <CardDescription className="text-xs">
-                                        Lengkapi identitas dan hak akses yang akan digunakan untuk login ke sistem.
+                                        Lengkapi identitas, hak akses, dan divisi tempat akun ini ditugaskan.
                                     </CardDescription>
                                 </div>
                             </div>
                         </CardHeader>
 
                         <CardContent className="space-y-6 p-6">
-                            {/* Identitas & Role */}
+                            {/* Identitas */}
                             <div className="space-y-4">
                                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                     <div className="space-y-2">
@@ -140,51 +170,94 @@ export default function Create() {
                                     </div>
                                 </div>
 
-                                <div className="space-y-2">
-                                    <Label htmlFor="usertype">
-                                        Role / Hak Akses <span className="text-destructive">*</span>
-                                    </Label>
-                                    <Select
-                                        value={data.usertype}
-                                        onValueChange={(val) => setData('usertype', val)}
-                                        disabled={processing}
-                                    >
-                                        <SelectTrigger
-                                            id="usertype"
-                                            aria-invalid={Boolean(errors.usertype)}
-                                            className="dark:bg-input/30"
+                                {/* Role & Divisi */}
+                                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="usertype">
+                                            Role / Hak Akses <span className="text-destructive">*</span>
+                                        </Label>
+                                        <Select
+                                            value={data.usertype}
+                                            onValueChange={handleRoleChange}
+                                            disabled={processing}
                                         >
-                                            <SelectValue placeholder="Pilih jabatan / hak akses" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="super-admin">
-                                                Ketua Umum (Super Admin)
-                                            </SelectItem>
-                                            <SelectItem value="admin-publika">
-                                                Publika (Publikasi & Dokumentasi)
-                                            </SelectItem>
-                                            <SelectItem value="admin-HRP">
-                                                HRP (Human Resource &amp; People)
-                                            </SelectItem>
-                                            <SelectItem value="admin-fundraising">
-                                                Fundraising (Galang Dana &amp; Sponsorship)
-                                            </SelectItem>
-                                            <SelectItem value="member">
-                                                Anggota Biasa (Member)
-                                            </SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                    {ROLE_DESCRIPTIONS[data.usertype] && (
+                                            <SelectTrigger
+                                                id="usertype"
+                                                aria-invalid={Boolean(errors.usertype)}
+                                                className="dark:bg-input/30"
+                                            >
+                                                <SelectValue placeholder="Pilih jabatan / hak akses" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="member">
+                                                    Anggota (Member)
+                                                </SelectItem>
+                                                <SelectItem value="admin-publika">
+                                                    Koor Publika (Publikasi &amp; Dokumentasi)
+                                                </SelectItem>
+                                                <SelectItem value="admin-HRP">
+                                                    Koor HRP (Human Resource &amp; People)
+                                                </SelectItem>
+                                                <SelectItem value="admin-fundraising">
+                                                    Koor Fundraising (Galang Dana &amp; Sponsorship)
+                                                </SelectItem>
+                                                <SelectItem value="super-admin">
+                                                    Ketua Umum (Super Admin)
+                                                </SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                        {ROLE_DESCRIPTIONS[data.usertype] && (
+                                            <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+                                                <ShieldCheck className="mt-0.5 size-3.5 shrink-0" />
+                                                <span>{ROLE_DESCRIPTIONS[data.usertype]}</span>
+                                            </p>
+                                        )}
+                                        {errors.usertype && (
+                                            <p className="text-xs font-medium text-destructive">
+                                                {errors.usertype}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <Label htmlFor="division">Divisi Penempatan</Label>
+                                        <Select
+                                            value={data.division || 'none'}
+                                            onValueChange={(val) =>
+                                                setData('division', val === 'none' ? '' : val)
+                                            }
+                                            disabled={processing}
+                                        >
+                                            <SelectTrigger
+                                                id="division"
+                                                aria-invalid={Boolean(errors.division)}
+                                                className="dark:bg-input/30"
+                                            >
+                                                <SelectValue placeholder="Pilih divisi penempatan" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="none">
+                                                    Belum Ditempatkan
+                                                </SelectItem>
+                                                {Object.entries(divisions).map(([key, label]) => (
+                                                    <SelectItem key={key} value={key}>
+                                                        {label}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
                                         <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
-                                            <ShieldCheck className="mt-0.5 size-3.5 shrink-0" />
-                                            <span>{ROLE_DESCRIPTIONS[data.usertype]}</span>
+                                            <Building2 className="mt-0.5 size-3.5 shrink-0" />
+                                            <span>
+                                                Tentukan divisi tempat anggota atau pengurus ini ditempatkan.
+                                            </span>
                                         </p>
-                                    )}
-                                    {errors.usertype && (
-                                        <p className="text-xs font-medium text-destructive">
-                                            {errors.usertype}
-                                        </p>
-                                    )}
+                                        {errors.division && (
+                                            <p className="text-xs font-medium text-destructive">
+                                                {errors.division}
+                                            </p>
+                                        )}
+                                    </div>
                                 </div>
                             </div>
 

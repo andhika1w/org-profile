@@ -1,5 +1,14 @@
 import { Head, Link, useForm } from '@inertiajs/react'
-import { ArrowLeft, Eye, EyeOff, Loader2, Save, ShieldCheck, UserCog } from 'lucide-react'
+import {
+    ArrowLeft,
+    Building2,
+    Eye,
+    EyeOff,
+    Loader2,
+    Save,
+    ShieldCheck,
+    UserCog,
+} from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import {
@@ -27,10 +36,12 @@ interface User {
     name: string
     email: string
     usertype: string
+    division: string | null
 }
 
 interface Props {
     user: User
+    divisions: Record<string, string>
 }
 
 const ROLE_DESCRIPTIONS: Record<string, string> = {
@@ -41,7 +52,14 @@ const ROLE_DESCRIPTIONS: Record<string, string> = {
     member: 'Akses dashboard anggota dan pengaturan profil akun pribadi.',
 }
 
-export default function Edit({ user }: Props) {
+const DEFAULT_ROLE_DIVISION: Record<string, string> = {
+    'super-admin': 'BPH',
+    'admin-publika': 'Publika',
+    'admin-HRP': 'HRP',
+    'admin-fundraising': 'Fundraising',
+}
+
+export default function Edit({ user, divisions }: Props) {
     const [showPassword, setShowPassword] = useState(false)
     const [showPasswordConfirmation, setShowPasswordConfirmation] = useState(false)
 
@@ -51,7 +69,17 @@ export default function Edit({ user }: Props) {
         password: '',
         password_confirmation: '',
         usertype: user.usertype,
+        division: user.division ?? '',
     })
+
+    const handleRoleChange = (val: string) => {
+        const defaultDivision = DEFAULT_ROLE_DIVISION[val]
+        setData((prev) => ({
+            ...prev,
+            usertype: val,
+            division: defaultDivision ?? prev.division,
+        }))
+    }
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault()
@@ -61,7 +89,7 @@ export default function Edit({ user }: Props) {
     return (
         <AppLayout
             breadcrumbs={[
-                { title: 'Manajemen Koordinator', href: '/super-admin/users' },
+                { title: 'Manajemen Akun & Koor', href: '/super-admin/users' },
                 { title: 'Edit Akun', href: `/super-admin/users/${user.id}/edit` },
             ]}
         >
@@ -73,10 +101,10 @@ export default function Edit({ user }: Props) {
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div className="space-y-1">
                             <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-                                Edit Akun Pengurus
+                                Edit Akun
                             </h1>
                             <p className="text-sm text-muted-foreground">
-                                Perbarui informasi profil, hak akses divisi, atau password untuk{' '}
+                                Perbarui informasi profil, hak akses, atau divisi penempatan untuk{' '}
                                 <span className="font-medium text-foreground">{user.name}</span>.
                             </p>
                         </div>
@@ -97,16 +125,16 @@ export default function Edit({ user }: Props) {
                                     <UserCog className="size-4" />
                                 </div>
                                 <div className="space-y-0.5">
-                                    <CardTitle className="text-base">Detail Akun</CardTitle>
+                                    <CardTitle className="text-base">Detail Akun &amp; Penempatan Divisi</CardTitle>
                                     <CardDescription className="text-xs">
-                                        Ubah data akun berikut sesuai kebutuhan. Password bersifat opsional.
+                                        Ubah data akun dan divisi penempatan sesuai kebutuhan. Password bersifat opsional.
                                     </CardDescription>
                                 </div>
                             </div>
                         </CardHeader>
 
                         <CardContent className="space-y-6 p-6">
-                            {/* Identitas & Role */}
+                            {/* Identitas */}
                             <div className="space-y-4">
                                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                     <div className="space-y-2">
@@ -152,51 +180,94 @@ export default function Edit({ user }: Props) {
                                     </div>
                                 </div>
 
-                                <div className="space-y-2">
-                                    <Label htmlFor="usertype">
-                                        Role / Hak Akses <span className="text-destructive">*</span>
-                                    </Label>
-                                    <Select
-                                        value={data.usertype}
-                                        onValueChange={(val) => setData('usertype', val)}
-                                        disabled={processing}
-                                    >
-                                        <SelectTrigger
-                                            id="usertype"
-                                            aria-invalid={Boolean(errors.usertype)}
-                                            className="dark:bg-input/30"
+                                {/* Role & Divisi */}
+                                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="usertype">
+                                            Role / Hak Akses <span className="text-destructive">*</span>
+                                        </Label>
+                                        <Select
+                                            value={data.usertype}
+                                            onValueChange={handleRoleChange}
+                                            disabled={processing}
                                         >
-                                            <SelectValue placeholder="Pilih jabatan / hak akses" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="super-admin">
-                                                Ketua Umum (Super Admin)
-                                            </SelectItem>
-                                            <SelectItem value="admin-publika">
-                                                Publika (Publikasi & Dokumentasi)
-                                            </SelectItem>
-                                            <SelectItem value="admin-HRP">
-                                                HRP (Human Resource &amp; People)
-                                            </SelectItem>
-                                            <SelectItem value="admin-fundraising">
-                                                Fundraising (Galang Dana &amp; Sponsorship)
-                                            </SelectItem>
-                                            <SelectItem value="member">
-                                                Anggota Biasa (Member)
-                                            </SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                    {ROLE_DESCRIPTIONS[data.usertype] && (
+                                            <SelectTrigger
+                                                id="usertype"
+                                                aria-invalid={Boolean(errors.usertype)}
+                                                className="dark:bg-input/30"
+                                            >
+                                                <SelectValue placeholder="Pilih jabatan / hak akses" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="member">
+                                                    Anggota (Member)
+                                                </SelectItem>
+                                                <SelectItem value="admin-publika">
+                                                    Koor Publika (Publikasi &amp; Dokumentasi)
+                                                </SelectItem>
+                                                <SelectItem value="admin-HRP">
+                                                    Koor HRP (Human Resource &amp; People)
+                                                </SelectItem>
+                                                <SelectItem value="admin-fundraising">
+                                                    Koor Fundraising (Galang Dana &amp; Sponsorship)
+                                                </SelectItem>
+                                                <SelectItem value="super-admin">
+                                                    Ketua Umum (Super Admin)
+                                                </SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                        {ROLE_DESCRIPTIONS[data.usertype] && (
+                                            <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+                                                <ShieldCheck className="mt-0.5 size-3.5 shrink-0" />
+                                                <span>{ROLE_DESCRIPTIONS[data.usertype]}</span>
+                                            </p>
+                                        )}
+                                        {errors.usertype && (
+                                            <p className="text-xs font-medium text-destructive">
+                                                {errors.usertype}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <Label htmlFor="division">Divisi Penempatan</Label>
+                                        <Select
+                                            value={data.division || 'none'}
+                                            onValueChange={(val) =>
+                                                setData('division', val === 'none' ? '' : val)
+                                            }
+                                            disabled={processing}
+                                        >
+                                            <SelectTrigger
+                                                id="division"
+                                                aria-invalid={Boolean(errors.division)}
+                                                className="dark:bg-input/30"
+                                            >
+                                                <SelectValue placeholder="Pilih divisi penempatan" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="none">
+                                                    Belum Ditempatkan
+                                                </SelectItem>
+                                                {Object.entries(divisions).map(([key, label]) => (
+                                                    <SelectItem key={key} value={key}>
+                                                        {label}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
                                         <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
-                                            <ShieldCheck className="mt-0.5 size-3.5 shrink-0" />
-                                            <span>{ROLE_DESCRIPTIONS[data.usertype]}</span>
+                                            <Building2 className="mt-0.5 size-3.5 shrink-0" />
+                                            <span>
+                                                Ubah divisi tempat anggota atau pengurus ini ditempatkan.
+                                            </span>
                                         </p>
-                                    )}
-                                    {errors.usertype && (
-                                        <p className="text-xs font-medium text-destructive">
-                                            {errors.usertype}
-                                        </p>
-                                    )}
+                                        {errors.division && (
+                                            <p className="text-xs font-medium text-destructive">
+                                                {errors.division}
+                                            </p>
+                                        )}
+                                    </div>
                                 </div>
                             </div>
 

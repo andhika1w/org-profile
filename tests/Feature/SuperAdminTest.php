@@ -72,11 +72,35 @@ class SuperAdminTest extends TestCase
             'password' => 'password123',
             'password_confirmation' => 'password123',
             'usertype' => 'admin-HRP',
+            'division' => 'HRP',
         ];
 
         $response = $this->actingAs($this->superAdmin)->post(route('super-admin.users.store'), $newAdminData);
         $response->assertRedirect(route('super-admin.users.index'));
-        $this->assertDatabaseHas('users', ['email' => 'hrp_new@example.com', 'usertype' => 'admin-HRP']);
+        $this->assertDatabaseHas('users', [
+            'email' => 'hrp_new@example.com',
+            'usertype' => 'admin-HRP',
+            'division' => 'HRP',
+        ]);
+    }
+
+    public function test_super_admin_can_create_member_with_assigned_division(): void
+    {
+        $response = $this->actingAs($this->superAdmin)->post(route('super-admin.users.store'), [
+            'name' => 'Anggota RITEK',
+            'email' => 'anggota_ritek@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            'usertype' => 'member',
+            'division' => 'RITEK',
+        ]);
+
+        $response->assertRedirect(route('super-admin.users.index'));
+        $this->assertDatabaseHas('users', [
+            'email' => 'anggota_ritek@example.com',
+            'usertype' => 'member',
+            'division' => 'RITEK',
+        ]);
     }
 
     public function test_super_admin_can_edit_coordinator(): void

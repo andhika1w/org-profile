@@ -14,16 +14,19 @@ class UserController extends Controller
 {
     public function index()
     {
-        $users = User::latest()->get(['id', 'name', 'email', 'usertype', 'created_at']);
+        $users = User::latest()->get(['id', 'name', 'email', 'usertype', 'division', 'created_at']);
 
         return Inertia::render('super-admin/users/index', [
             'users' => $users,
+            'divisions' => User::DIVISIONS,
         ]);
     }
 
     public function create()
     {
-        return Inertia::render('super-admin/users/create');
+        return Inertia::render('super-admin/users/create', [
+            'divisions' => User::DIVISIONS,
+        ]);
     }
 
     public function store(Request $request)
@@ -33,6 +36,7 @@ class UserController extends Controller
             'email'    => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8|confirmed',
             'usertype' => ['required', 'string', Rule::in(['super-admin', 'admin-publika', 'admin-HRP', 'admin-fundraising', 'member'])],
+            'division' => ['nullable', 'string', Rule::in(array_keys(User::DIVISIONS))],
         ]);
 
         User::create([
@@ -40,17 +44,19 @@ class UserController extends Controller
             'email'    => $validated['email'],
             'password' => Hash::make($validated['password']),
             'usertype' => $validated['usertype'],
+            'division' => $validated['division'] ?? null,
         ]);
 
         return redirect()
             ->route('super-admin.users.index')
-            ->with('success', 'Koordinator berhasil ditambahkan.');
+            ->with('success', 'Akun berhasil ditambahkan.');
     }
 
     public function edit(User $user)
     {
         return Inertia::render('super-admin/users/edit', [
-            'user' => $user->only(['id', 'name', 'email', 'usertype']),
+            'user' => $user->only(['id', 'name', 'email', 'usertype', 'division']),
+            'divisions' => User::DIVISIONS,
         ]);
     }
 
@@ -61,15 +67,17 @@ class UserController extends Controller
             'email'    => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'password' => 'nullable|string|min:8|confirmed',
             'usertype' => ['required', 'string', Rule::in(['super-admin', 'admin-publika', 'admin-HRP', 'admin-fundraising', 'member'])],
+            'division' => ['nullable', 'string', Rule::in(array_keys(User::DIVISIONS))],
         ]);
 
         $data = [
             'name'     => $validated['name'],
             'email'    => $validated['email'],
             'usertype' => $validated['usertype'],
+            'division' => $validated['division'] ?? null,
         ];
 
-        if (!empty($validated['password'])) {
+        if (! empty($validated['password'])) {
             $data['password'] = Hash::make($validated['password']);
         }
 
@@ -77,7 +85,7 @@ class UserController extends Controller
 
         return redirect()
             ->route('super-admin.users.index')
-            ->with('success', 'Data koordinator berhasil diperbarui.');
+            ->with('success', 'Data akun berhasil diperbarui.');
     }
 
     public function destroy(User $user)
@@ -89,6 +97,6 @@ class UserController extends Controller
 
         $user->delete();
 
-        return back()->with('success', 'Akun koordinator berhasil dihapus.');
+        return back()->with('success', 'Akun berhasil dihapus.');
     }
 }
